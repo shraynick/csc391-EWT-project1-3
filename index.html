@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#081018" />
+  <title>Atmosphere Observatory</title>
+  <meta
+    name="description"
+    content="Interactive A-Frame observatory with procedural worlds, modifiers, transitions, and Tone.js ambience."
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/aframe-orbit-controls@1.3.2/dist/aframe-orbit-controls.min.js"
+  ></script>
+  <script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script>
+  <script defer src="worlds.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+
+<body>
+  <div class="layout">
+    <section class="viewport-shell">
+      <header class="viewport-header">
+        <div class="viewport-title">
+          <div class="eyebrow">Observable Worlds</div>
+          <h1>Atmosphere Observatory</h1>
+        </div>
+
+        <div class="badge">Submission Build</div>
+      </header>
+
+      <div class="viewport-frame">
+        <a-scene
+          id="scene"
+          embedded
+          background="color: #070b15"
+          fog="type: exponential; color: #0a1020; density: 0.04"
+          renderer="antialias: true; colorManagement: true; sortTransparentObjects: true"
+          xr-mode-ui="enabled: false"
+          webxr="optionalFeatures: local-floor"
+        >
+          <a-entity id="world"></a-entity>
+          <a-entity
+            id="sceneCamera"
+            position="0 2.9 8.2"
+            camera="fov: 48; near: 0.1; far: 200"
+            look-controls="enabled: false"
+          ></a-entity>
+          <a-light id="ambientLight" type="ambient" color="#7087d6" intensity="0.5"></a-light>
+          <a-light id="keyLight" type="directional" color="#9fd6ff" intensity="1.2" position="6 8 3"></a-light>
+          <a-light id="rimLight" type="point" color="#7cf3ff" intensity="1.2" position="-5 3 -6" distance="20"></a-light>
+        </a-scene>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="eyebrow">Side Interface</div>
+        <div class="sidebar-header-row">
+          <h2>Control Deck</h2>
+          <a class="panel-link" href="README.md">Readme</a>
+        </div>
+      </header>
+
+      <section class="card">
+        <h3>Worlds</h3>
+        <div class="environment-list">
+          <button class="environment-button" data-environment="aurora" type="button">
+            <strong>Aurora Basin</strong>
+            <span>Glacial Choir</span>
+          </button>
+          <button class="environment-button" data-environment="ember" type="button">
+            <strong>Ember Monolith</strong>
+            <span>Magma Relay</span>
+          </button>
+          <button class="environment-button" data-environment="garden" type="button">
+            <strong>Biolume Garden</strong>
+            <span>Photosynthetic Drift</span>
+          </button>
+          <button class="environment-button" data-environment="nebula" type="button">
+            <strong>Nebula Archive</strong>
+            <span>Memory Spiral</span>
+          </button>
+          <button class="environment-button" data-environment="monsoon" type="button">
+            <strong>Monsoon Atrium</strong>
+            <span>Rain Lattice</span>
+          </button>
+          <button class="environment-button" data-environment="desert" type="button">
+            <strong>Desert Array</strong>
+            <span>Silt Harmonic</span>
+          </button>
+          <button class="environment-button" data-environment="undersea" type="button">
+            <strong>Undersea Vault</strong>
+            <span>Pressure Choir</span>
+          </button>
+          <button class="environment-button" data-environment="solar" type="button">
+            <strong>Solar Cathedral</strong>
+            <span>Helio Processional</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Modifiers</h3>
+        <div class="modifier-list">
+          <button class="modifier-button" data-modifier="neutral" type="button">Neutral</button>
+          <button class="modifier-button" data-modifier="calm" type="button">Calm</button>
+          <button class="modifier-button" data-modifier="storm" type="button">Storm</button>
+          <button class="modifier-button" data-modifier="eclipse" type="button">Eclipse</button>
+          <button class="modifier-button" data-modifier="bloom" type="button">Bloom</button>
+          <button class="modifier-button" data-modifier="lowgravity" type="button">Low Gravity</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Actions</h3>
+        <div class="control-row">
+          <button class="control-button" id="audioToggle" type="button">
+            <strong>Loop Off</strong>
+            <span>Ambience</span>
+          </button>
+          <button class="control-button" id="motionToggle" type="button">
+            <strong>Drift On</strong>
+            <span>Camera</span>
+          </button>
+          <button class="control-button" id="pulseButton" type="button">
+            <strong>Pulse</strong>
+            <span>Scene</span>
+          </button>
+          <button class="control-button" id="shuffleButton" type="button">
+            <strong>Shuffle</strong>
+            <span>World + Modifier</span>
+          </button>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">Energy</div>
+          <div class="option-row">
+            <button class="option-button" data-energy="low" type="button">Low</button>
+            <button class="option-button" data-energy="medium" type="button">Mid</button>
+            <button class="option-button" data-energy="high" type="button">High</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">Density</div>
+          <div class="option-row">
+            <button class="option-button" data-density="sparse" type="button">Sparse</button>
+            <button class="option-button" data-density="normal" type="button">Normal</button>
+            <button class="option-button" data-density="dense" type="button">Dense</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Mixer</h3>
+        <div class="mixer-list">
+          <label class="mixer-row">
+            <span class="mixer-meta">
+              <span class="mixer-label">Drone</span>
+              <span class="mixer-value" data-mix-value="drone">78%</span>
+            </span>
+            <input class="mixer-input" data-mix="drone" type="range" min="0" max="100" value="78" />
+          </label>
+          <label class="mixer-row">
+            <span class="mixer-meta">
+              <span class="mixer-label">Texture</span>
+              <span class="mixer-value" data-mix-value="texture">72%</span>
+            </span>
+            <input class="mixer-input" data-mix="texture" type="range" min="0" max="100" value="72" />
+          </label>
+          <label class="mixer-row">
+            <span class="mixer-meta">
+              <span class="mixer-label">Noise</span>
+              <span class="mixer-value" data-mix-value="noise">38%</span>
+            </span>
+            <input class="mixer-input" data-mix="noise" type="range" min="0" max="100" value="38" />
+          </label>
+          <label class="mixer-row">
+            <span class="mixer-meta">
+              <span class="mixer-label">Impacts</span>
+              <span class="mixer-value" data-mix-value="impacts">68%</span>
+            </span>
+            <input class="mixer-input" data-mix="impacts" type="range" min="0" max="100" value="68" />
+          </label>
+          <label class="mixer-row">
+            <span class="mixer-meta">
+              <span class="mixer-label">Space</span>
+              <span class="mixer-value" data-mix-value="space">58%</span>
+            </span>
+            <input class="mixer-input" data-mix="space" type="range" min="0" max="100" value="58" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Current World</h3>
+        <div class="detail-block">
+          <h4 id="worldName">Aurora Basin</h4>
+        </div>
+
+        <div class="detail-grid">
+          <div class="stat">
+            <div class="stat-label">Ambience</div>
+            <div class="stat-value" id="ambienceName">Glacial Choir</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Modifier</div>
+            <div class="stat-value" id="modifierStatus">Neutral</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Camera</div>
+            <div class="stat-value" id="cameraMode">Auto Drift</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Audio</div>
+            <div class="stat-value" id="audioStatus">Standby</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Energy</div>
+            <div class="stat-value" id="energyStatus">Mid</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Density</div>
+            <div class="stat-value" id="densityStatus">Normal</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sidebar-foot">A-Frame + Three.js + Tone.js</div>
+    </aside>
+  </div>
+</body>
+</html>
